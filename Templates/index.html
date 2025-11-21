@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Loan Approval Predictor</h1>
+        <form id="loanForm">
+            <label>Age:
+            <input type="number" name="age" min="18" required></label>
+
+            <label>Income:
+            <input type="number" name="income" min="0" required></label>
+
+            <label>Credit Score:
+            <input type="number" name="credit" min="300" max="850" required></label>
+
+            <label>Loan Amount:
+            <input type="number" name="loan" min="0" required></label>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loanForm');
+        const resultDiv = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                age: parseFloat(form.age.value),
+                income: parseFloat(form.income.value),
+                credit: parseFloat(form.credit.value),
+                loan: parseFloat(form.loan.value)
+            };
+
+            console.log("Sending data to Flask:", data); // Debug
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with status ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log("Received result:", result); // Debug
+
+                resultDiv.innerHTML = `
+                    <p>Status: <strong>${result.status}</strong></p>
+                    <p>Probability of Approval: <strong>${result.probability}%</strong></p>
+                `;
+
+            } catch (error) {
+                console.error("Error:", error);
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
